@@ -164,6 +164,8 @@ class MDArena extends Arena
                 0,
                 false,
                 null,
+                null,
+                null,
                 null
             ));
             $this->broadcastMessage(TextFormat::YELLOW . $killer->getName() . TextFormat::WHITE . " knocked down " . TextFormat::YELLOW . $killed->getName() . TextFormat::WHITE . " a level ({$statsData->getValue($killer, StatsData::MD_KILLS)} players knocked)");

@@ -452,6 +452,8 @@ class NGPlayer extends Player
             0,
             false,
             null,
+            null,
+            null,
             null
         ));
     }

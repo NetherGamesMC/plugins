@@ -81,6 +81,8 @@ trait SoundCosmeticTrait
                 0,
                 false,
                 null,
+                null,
+                null,
                 null
             ),
             default => throw new InvalidArgumentException("Invalid sound type"),
