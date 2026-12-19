@@ -28,6 +28,8 @@ use pocketmine\utils\AssumptionFailedError;
 use pocketmine\utils\TextFormat;
 use pocketmine\world\sound\PopSound;
 use function floor;
+use function max;
+use function min;
 use function str_repeat;
 
 abstract class BaseFlagEntity extends Entity
@@ -79,6 +81,8 @@ abstract class BaseFlagEntity extends Entity
             $multiplier = $playerTeam?->getFlagPickupSpeedMultiplier() ?? 1.0;
             $this->captureTimer = (int)floor(self::FLAG_CAPTURE_TICKS / $multiplier);
         }
+
+        $this->scheduleUpdate();
     }
 
     public function setHasGravity(bool $v = true): void
@@ -194,6 +198,7 @@ abstract class BaseFlagEntity extends Entity
             $this->hideNametag();
         }
 
+        $this->scheduleUpdate();
         $this->getOwningTeam()->updateScoreboard();
     }
 
@@ -252,57 +257,59 @@ abstract class BaseFlagEntity extends Entity
             /** @var Player|null $carrier */
             $carrier = $this->getOwningEntity();
 
-            if ($carrier !== null) {
-                if ($carrier->isAlive() && $carrier->isConnected()) {
-                    if ($this->needsPositionUpdate($carrier)) {
-                        $this->setPositionAndRotation($carrier->getLocation()->add(0, 1, 0), $carrier->getLocation()->getYaw(), 0);
-                        $hasUpdate = true;
-                    }
+            if ($carrier !== null && $carrier->isAlive() && $carrier->isConnected()) {
+                $hasUpdate = true;
 
-                    if ($carrier->isSneaking()) {
-                        if ($this->dropTimer === 0) {
-                            $this->dropTimer = self::FLAG_CAPTURE_TICKS;
-                            $carrier->sendMessage("§eYou are dropping your flag.");
-                        } else {
-                            $this->dropTimer -= $tickDiff;
-                            $progress = (int)floor(($this->dropTimer / self::FLAG_CAPTURE_TICKS) * self::FLAG_CAPTURE_PROGRESS_BAR_LENGTH);
-                            $carrier->sendPopup(TextFormat::colorize(
-                                str_repeat(TextFormat::RED . '|', $progress) . str_repeat(TextFormat::GRAY . '|', self::FLAG_CAPTURE_PROGRESS_BAR_LENGTH - $progress)
-                            ));
-                            if ($this->dropTimer <= 0) {
-                                $carrier->sendMessage("§cYou dropped your flag!");
-                                $carrier->broadcastSound(new PopSound());
+                if ($this->needsPositionUpdate($carrier)) {
+                    $this->setPositionAndRotation($carrier->getLocation()->add(0, 1, 0), $carrier->getLocation()->getYaw(), 0);
+                }
 
-                                $this->getArena()->dropFlag($carrier);
-                                $this->dropTimer = 0;
-                            }
-                        }
+                if ($carrier->isSneaking()) {
+                    if ($this->dropTimer === 0) {
+                        $this->dropTimer = self::FLAG_CAPTURE_TICKS;
+                        $carrier->sendMessage("§eYou are dropping your flag.");
                     } else {
-                        if ($this->dropTimer > 0) {
-                            $carrier->sendMessage("§cFlag drop cancelled.");
+                        $this->dropTimer -= $tickDiff;
+                        if ($this->dropTimer <= 0) {
+                            $carrier->sendMessage("§cYou dropped your flag!");
+                            $carrier->broadcastSound(new PopSound());
+
+                            $this->getArena()->dropFlag($carrier);
                             $this->dropTimer = 0;
-                        } else if ($this->ticksLived % 20 === 0) {
-                            $carrier->sendPopup(TextFormat::GOLD . "You're carrying the flag!");
+                            return $hasUpdate;
                         }
+
+                        $progress = max(0, min(self::FLAG_CAPTURE_PROGRESS_BAR_LENGTH, (int)floor(($this->dropTimer / self::FLAG_CAPTURE_TICKS) * self::FLAG_CAPTURE_PROGRESS_BAR_LENGTH)));
+                        $carrier->sendPopup(TextFormat::colorize(
+                            str_repeat(TextFormat::RED . '|', $progress) . str_repeat(TextFormat::GRAY . '|', self::FLAG_CAPTURE_PROGRESS_BAR_LENGTH - $progress)
+                        ));
                     }
-
-                    if (($carrierTeam = $this->getCarrierTeam()) !== null) {
-                        if ($this->isInBase($carrierTeam)) {
-                            $this->captureFlag($carrier);
-                        }
-
-                        return $hasUpdate;
+                } else {
+                    if ($this->dropTimer > 0) {
+                        $carrier->sendMessage("§cFlag drop cancelled.");
+                        $this->dropTimer = 0;
+                    } else if ($this->ticksLived % 20 === 0) {
+                        $carrier->sendPopup(TextFormat::GOLD . "You're carrying the flag!");
                     }
                 }
 
-                $this->setOwningEntity(null);
-                $hasUpdate = true;
+                if (($carrierTeam = $this->getCarrierTeam()) !== null) {
+                    if ($this->isInBase($carrierTeam)) {
+                        $this->captureFlag($carrier);
+                    }
+
+                    return $hasUpdate;
+                }
             }
+
+            $this->setOwningEntity(null);
+            $hasUpdate = true;
         } else {
             $this->dropTimer = 0;
         }
 
         if ($this->capturingPlayer !== null) {
+            $hasUpdate = true;
             if (!$this->capturingPlayer->isConnected() || !$this->capturingPlayer->isAlive() || $this->capturingPlayer->isSpectator() || $this->capturingPlayer->getPosition()->distanceSquared($this->getPosition()) > 6) {
                 $this->setCapturingPlayer(null);
                 return $hasUpdate;
@@ -320,7 +327,7 @@ abstract class BaseFlagEntity extends Entity
             $this->captureTimer -= $tickDiff;
 
             if ($this->captureTimer >= 0) {
-                $progress = (int)floor(($this->captureTimer / self::FLAG_CAPTURE_TICKS) * self::FLAG_CAPTURE_PROGRESS_BAR_LENGTH);
+                $progress = max(0, min(self::FLAG_CAPTURE_PROGRESS_BAR_LENGTH, (int)floor(($this->captureTimer / self::FLAG_CAPTURE_TICKS) * self::FLAG_CAPTURE_PROGRESS_BAR_LENGTH)));
 
                 $player->playSound('random.pop');
                 $player->sendPopup(TextFormat::colorize(str_repeat(TextFormat::GREEN . '|', $progress) . str_repeat(TextFormat::GRAY . '|', self::FLAG_CAPTURE_PROGRESS_BAR_LENGTH - $progress)));
@@ -383,7 +390,7 @@ abstract class BaseFlagEntity extends Entity
 
     protected function needsPositionUpdate(Entity $player): bool
     {
-        return $this->getLocation()->distanceSquared($player->getLocation()->add(0, 1, 0)) > 1;
+        return $this->getLocation()->distanceSquared($player->getLocation()->add(0, 1, 0)) > 0.04;
     }
 
     private function isInBase(CQTeam $team): bool
