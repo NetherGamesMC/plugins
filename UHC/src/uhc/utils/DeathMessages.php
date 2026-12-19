@@ -5,7 +5,6 @@ namespace uhc\utils;
 
 use NetherGames\NGEssentials\entity\Arrow;
 use NetherGames\NGEssentials\entity\Snowball;
-use pocketmine\block\BlockTypeIds;
 use pocketmine\entity\Entity;
 use pocketmine\event\entity\EntityDamageByBlockEvent;
 use pocketmine\event\entity\EntityDamageByChildEntityEvent;
@@ -93,24 +92,20 @@ final class DeathMessages
         $name = $damager instanceof Player ? $damager->getDisplayName() : $damager->getNameTag();
 
         $message = $victim->getDisplayName() . TextFormat::GRAY . " was slain by $name";
-        if ($item->getTypeId() === BlockTypeIds::AIR) {
+        if ($item->isNull()) {
             return $message;
         }
 
         $itemColor = TextFormat::GRAY;
         if ($item instanceof TieredTool) {
-            switch ($item->getTier()) {
-                case ToolTier::WOOD:
-                    return TextFormat::GOLD;
-                case ToolTier::STONE:
-                    return TextFormat::DARK_GRAY;
-                case ToolTier::IRON:
-                    return TextFormat::WHITE;
-                case ToolTier::GOLD:
-                    return TextFormat::ESCAPE . "g"; //TODO: Remove this when PM supports it
-                case ToolTier::DIAMOND:
-                    return TextFormat::AQUA;
-            }
+            $itemColor = match ($item->getTier()) {
+                ToolTier::WOOD => TextFormat::GOLD,
+                ToolTier::STONE => TextFormat::DARK_GRAY,
+                ToolTier::IRON => TextFormat::WHITE,
+                ToolTier::GOLD => TextFormat::ESCAPE . "g", //TODO: Remove this when PM supports it
+                ToolTier::DIAMOND => TextFormat::AQUA,
+                default => TextFormat::GRAY,
+            };
         }
 
         $itemName = $item->hasCustomName() ? $item->getCustomName() : $item->getVanillaName();
