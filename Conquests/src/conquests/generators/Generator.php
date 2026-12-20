@@ -75,22 +75,28 @@ abstract class Generator
             }
         }
 
+        /** @var ItemEntity[] $allItemEntities */
+        $allItemEntities = array_filter($entities, static function (Entity $entity) use ($item): bool {
+            return $entity instanceof ItemEntity && $entity->getItem()->canStackWith($item);
+        });
+
+        $totalCount = $item->getCount();
+        foreach ($allItemEntities as $entity) {
+            $totalCount += $entity->getItem()->getCount();
+        }
+
+        if ($totalCount > $this->maxCapacity($item)) {
+            return;
+        }
+
         /** @var ItemEntity[] $itemEntities */
-        $itemEntities = array_filter($entities, static function (Entity $entity) use ($item): bool {
-            return $entity instanceof ItemEntity && $entity->getItem()->canStackWith($item) && $entity->getItem()->getCount() + $item->getCount() <= $item->getMaxStackSize();
+        $itemEntities = array_filter($allItemEntities, static function (ItemEntity $entity) use ($item): bool {
+            return $entity->getItem()->getCount() + $item->getCount() <= $item->getMaxStackSize();
         });
 
         if (count($itemEntities) > 0) {
-            $totalCount = $item->getCount();
-
-            foreach ($itemEntities as $entity) {
-                $totalCount += $entity->getItem()->getCount();
-            }
-
-            if ($totalCount <= $this->maxCapacity($item)) {
-                $entity = $itemEntities[array_rand($itemEntities)];
-                $entity->setStackSize($entity->getItem()->getCount() + $item->getCount());
-            }
+            $entity = $itemEntities[array_rand($itemEntities)];
+            $entity->setStackSize($entity->getItem()->getCount() + $item->getCount());
         } else {
             $itemEntity = new ItemEntity(Location::fromObject($this->location, $world, Utils::getRandomFloat() * 360), $item);
             $itemEntity->setPickupDelay(10);
