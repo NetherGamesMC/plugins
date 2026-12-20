@@ -160,8 +160,10 @@ class LayoutEditor
      */
     private static function getArenaParameters(Player $player): array
     {
-        /** @var BridgeArena|null $arena */
         $arena = TheBridge::getInstance()->getArena($player);
+        if (!$arena instanceof BridgeArena) {
+            $arena = null;
+        }
 
         return [
             self::PARAM_ARENA => $arena,
