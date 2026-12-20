@@ -325,9 +325,12 @@ class EnchantListener extends BaseListener
             $event->cancel();
 
             $primaryAction->getInventory()->setItem($primaryAction->getSlot(), $itemClicked);
-            $secondaryAction->getInventory()->setItem($secondaryAction->getSlot(), VanillaItems::AIR());
+            $remainingScroll = $itemClickedWith->setCount($itemClickedWith->getCount() - 1);
+            $secondaryAction->getInventory()->setItem($secondaryAction->getSlot(), $remainingScroll->isNull() ? VanillaItems::AIR() : $remainingScroll);
 
-            $player->getInventory()->addItem($book);
+            foreach ($player->getInventory()->addItem($book) as $leftover) {
+                $player->dropItem($leftover);
+            }
 
             $player->getWorld()->addSound($player->getPosition(), new PopSound(), [$player]);
         }

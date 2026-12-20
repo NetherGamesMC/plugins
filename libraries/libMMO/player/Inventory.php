@@ -97,14 +97,14 @@ class Inventory
                         if ($info !== null) {
                             $inventoryData = Inventory::convertStringToInventoryJSON($inventoryString);
 
-                            if (count($emptySlots = array_diff(range(0, 35), array_keys($inventoryData[Inventory::INVENTORY_TAG]))) !== 0) {
+                            if (isset($inventoryData[Inventory::INVENTORY_TAG]) && count($emptySlots = array_diff(range(0, 35), array_keys($inventoryData[Inventory::INVENTORY_TAG]))) !== 0) {
                                 $inventoryData[Inventory::INVENTORY_TAG][$emptySlots[array_key_first($emptySlots)]] = Utils::zlibEncodeItem($item);
 
                                 $playerData = $plugin->getPlayerData();
                                 $playerData->setValue($playerName, PlayerData::PLAYER_INVENTORY, Inventory::convertInventoryJSONToString(
                                     $inventoryData[Inventory::INVENTORY_TAG],
-                                    $inventoryData[Inventory::INVENTORY_ARMOR_TAG],
-                                    $inventoryData[Inventory::INVENTORY_ENDER_CHEST_TAG]
+                                    $inventoryData[Inventory::INVENTORY_ARMOR_TAG] ?? [],
+                                    $inventoryData[Inventory::INVENTORY_ENDER_CHEST_TAG] ?? []
                                 ));
                                 $playerData->saveValue($playerName, PlayerData::PLAYER_INVENTORY);
                                 $playerData->unsetValue($playerName, PlayerData::PLAYER_INVENTORY);
@@ -128,6 +128,8 @@ class Inventory
             if ($callable !== null) {
                 $callable(true);
             }
+        } elseif ($callable !== null) {
+            $callable(false);
         }
     }
 

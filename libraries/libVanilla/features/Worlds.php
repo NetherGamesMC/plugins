@@ -94,6 +94,9 @@ class Worlds extends Feature
         ));
 
         $this->plugin->getScheduler()->scheduleDelayedTask(new ClosureTask(static function () use ($player, $playerSession, $position, $type): void {
+            if (!$player->isConnected()) {
+                return;
+            }
             $player->teleport($position);
             $player->getNetworkSession()->sendDataPacket(PlayStatusPacket::create(
                 status: PlayStatusPacket::PLAYER_SPAWN

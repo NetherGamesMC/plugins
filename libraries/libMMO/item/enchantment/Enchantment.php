@@ -51,6 +51,10 @@ class Enchantment extends PMEnchantment implements CustomEnchantment
             return $enchantment !== null && $enchantment->getRarity() === $rarity && !EnchantmentManager::isEnchantExcluded($enchantment);
         });
 
-        return $enchantments[array_rand($enchantments)] ?? null;
+        if ($enchantments === []) {
+            return null;
+        }
+
+        return $enchantments[array_rand($enchantments)];
     }
 }

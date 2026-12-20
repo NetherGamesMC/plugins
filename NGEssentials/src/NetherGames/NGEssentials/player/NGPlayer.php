@@ -246,7 +246,7 @@ class NGPlayer extends Player
             $this->sendDimension(DimensionIds::NETHER, $pos->add(2000, 0, 2000), true);
             $networkSession->syncMovement($pos, $this->lastYaw, $this->lastPitch, MovePlayerPacket::MODE_TELEPORT);
             $networkSession->sendDataPacket(PlayStatusPacket::create(PlayStatusPacket::PLAYER_SPAWN), true);
-            $this->sendDimension(DimensionIds::OVERWORLD, $this->getLocation(), true);
+            $this->sendDimension(DimensionIds::OVERWORLD, $pos, true);
 
             $this->spawnChunkLoadCount = 0;
         }
