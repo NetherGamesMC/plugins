@@ -50,11 +50,14 @@ class ItemEntity extends \pocketmine\entity\object\ItemEntity
 
     public function onCollideWithPlayer(Player $player): void
     {
-        if ($this->getPickupDelay() !== 0) {
+        if ($this->getPickupDelay() !== 0 || $this->isFlaggedForDespawn()) {
             return;
         }
 
         parent::onCollideWithPlayer($player);
+        if (!$this->isFlaggedForDespawn()) {
+            return;
+        }
         Generator::onGeneratorItemPickup($player, $this->getItem());
 
         if ($this->canDuplicate) {
