@@ -236,7 +236,7 @@ final class BWArenaListener extends ArenaListener
                     $b = $drop->getBlock();
                     if (method_exists($b, "setColor")) {
                         $b->setColor($team->getDyeColor());
-                        $array[] = $block->asItem()->setCount($drop->getCount());
+                        $array[] = $b->asItem()->setCount($drop->getCount());
                     } else {
                         $array[] = $drop;
                     }
@@ -370,6 +370,7 @@ final class BWArenaListener extends ArenaListener
 
         if ($item->equals(BWItems::BEDBUG_SNOWBALL())) {
             if (!$this->getArena()->getTeam($player)->canSpawnMob()) {
+                $event->cancel();
                 $player->sendConditionalMessage(TextFormat::RED . "Could not spawn! You're team has too many entities!");
                 return;
             }
@@ -384,6 +385,7 @@ final class BWArenaListener extends ArenaListener
             $projectileEv->call();
             if ($projectileEv->isCancelled()) {
                 $projectile->flagForDespawn();
+                return;
             }
 
             $projectile->spawnToAll();
@@ -593,7 +595,7 @@ final class BWArenaListener extends ArenaListener
                 foreach ($area as $i => $vec) {
                     $areaBlock = $player->getWorld()->getBlock($vec);
 
-                    if (!$this->canPlaceBlock($vec) || $areaBlock->getTypeId() !== BlockTypeIds::AIR || !$areaBlock->getSide(Facing::DOWN)->isSolid()) {
+                    if ($this->canPlaceBlock($vec) !== null || $areaBlock->getTypeId() !== BlockTypeIds::AIR || !$areaBlock->getSide(Facing::DOWN)->isSolid()) {
                         $pos = $pos->add(0.5, 0, 0.5);
                         break;
                     }
