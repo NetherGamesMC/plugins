@@ -126,6 +126,9 @@ class SecretTokens
 
         NPCUtility::attachDialogue($unlockEntity, "§a" . $secretIdentifier, "Congratulations, you've successfully collected one of the secret trophies... \n\nA real adventurer are you, hmm? Let me just tell you, there's a lot to explore!", [], function (Player $player) use ($previousPosition, $secretIdentifier) {
             Lobby::getInstance()->getScheduler()->scheduleDelayedTask(new ClosureTask(function () use ($player, $previousPosition, $secretIdentifier): void {
+                if (!$player->isConnected()) {
+                    return;
+                }
                 if ($secretIdentifier == SecretData::MAZE) {
                     $player->teleport($player->getWorld()->getSafeSpawn());
                 } else {
@@ -139,6 +142,9 @@ class SecretTokens
 
         // The forms need a bit of delay eventually
         Lobby::getInstance()->getScheduler()->scheduleDelayedTask(new ClosureTask(function () use ($player, $unlockEntity): void {
+            if (!$player->isConnected()) {
+                return;
+            }
             PlayerUtils::playSound($player, self::$SOUND_NAME, self::$SOUND_PITCH);
             $dialogue = NpcDialoguePacket::create($unlockEntity->getId(), NpcDialoguePacket::ACTION_OPEN, '', "", "test2", '');
             $player->getNetworkSession()->sendDataPacket($dialogue);
