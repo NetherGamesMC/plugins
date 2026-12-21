@@ -90,6 +90,9 @@ abstract class Minigame extends PluginBase
     /** @var self */
     private static Minigame $instance;
 
+    /** @var array<class-string<self>, self> */
+    private static array $instances = [];
+
     /** @var Arena[] */
     protected array $arenas = [];
     /** @var int */
@@ -161,6 +164,7 @@ abstract class Minigame extends PluginBase
     public function onEnable(): void
     {
         self::$instance = $this;
+        self::$instances[static::class] = $this;
 
         $matches = glob(Path::join($this->getServer()->getDataPath(), 'worlds', 'Match-*'), GLOB_ONLYDIR);
 
@@ -225,7 +229,7 @@ abstract class Minigame extends PluginBase
 
     public static function getInstance(): self
     {
-        return self::$instance;
+        return self::$instances[static::class] ?? self::$instance;
     }
 
     /**

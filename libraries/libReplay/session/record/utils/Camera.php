@@ -6,6 +6,7 @@ declare(strict_types=1);
 namespace libReplay\session\record\utils;
 
 
+use InvalidArgumentException;
 use pocketmine\entity\Location;
 use pocketmine\network\mcpe\NetworkSession;
 use pocketmine\player\Player;
@@ -30,6 +31,16 @@ class Camera extends Player
     public function sendSpawnPacket(Player $player): void
     {
 
+    }
+
+    protected function onDispose(): void
+    {
+        try {
+            parent::onDispose();
+        } catch (InvalidArgumentException) {
+            // Camera removes itself from the world in __construct(), so World::removeEntity()
+            // throws when GC disposes it while the world is still loaded.
+        }
     }
 
     use ChunkListenerNoOpTrait {
