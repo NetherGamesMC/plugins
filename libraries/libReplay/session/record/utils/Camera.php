@@ -7,6 +7,8 @@ namespace libReplay\session\record\utils;
 
 
 use InvalidArgumentException;
+use NetherGames\NGEssentials\NGEssentials;
+use NetherGames\NGEssentials\player\PlayerData;
 use pocketmine\entity\Location;
 use pocketmine\network\mcpe\NetworkSession;
 use pocketmine\player\Player;
@@ -14,6 +16,7 @@ use pocketmine\player\PlayerInfo;
 use pocketmine\Server;
 use pocketmine\world\ChunkListenerNoOpTrait;
 use pocketmine\world\format\Chunk;
+use Throwable;
 
 class Camera extends Player
 {
@@ -26,6 +29,18 @@ class Camera extends Player
         $this->usedChunks = [];
 
         $spawnLocation->getWorld()->removeEntity($this);
+    }
+
+    public function canSee(Player $player): bool
+    {
+        try {
+            if (NGEssentials::getInstance()->getPlayerData()->getBool($player, PlayerData::TRACK)) {
+                return false;
+            }
+        } catch (Throwable) {
+        }
+
+        return parent::canSee($player);
     }
 
     public function sendSpawnPacket(Player $player): void
