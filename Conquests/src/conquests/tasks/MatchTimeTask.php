@@ -78,7 +78,7 @@ class MatchTimeTask extends \libminigames\tasks\MatchTimeTask
                         foreach ($aliveTeam->getAlivePlayers() as $alivePlayer) {
                             if (
                                 !$alivePlayer->isSpectator() &&
-                                ($aliveTeam->isNearFlagSpawn($alivePlayer) ||
+                                ($team->isNearFlagSpawn($alivePlayer) ||
                                     $teamSpawn->distance($alivePlayer->getLocation()) < 25)
                                 && !$alivePlayer->getEffects()->has(VanillaEffects::WATER_BREATHING())
                             ) {
@@ -93,7 +93,7 @@ class MatchTimeTask extends \libminigames\tasks\MatchTimeTask
                     if ($trapManager->hasTrapActivated()) {
                         $trapManager->deactivateTrap();
                     }
-                } elseif ($trapManager->hasTrapQueued()) {
+                } elseif (!$trapManager->hasTrapActivated() && $trapManager->hasTrapQueued()) {
                     $trapManager->activate($intruders);
                 }
             }
