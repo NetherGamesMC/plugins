@@ -716,7 +716,7 @@ class CQArenaListener extends ArenaListener
             }
 
             if ($damager instanceof Player) {
-                $team = $this->getArena()->getTeam($player);
+                $team = $this->getArena()->getTeam($damager);
                 $level = $team->getUpgradeLevel(Upgrade::HEART_STEALER());
 
                 $chance = match ($level) {
