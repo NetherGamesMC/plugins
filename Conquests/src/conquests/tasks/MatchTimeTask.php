@@ -93,7 +93,7 @@ class MatchTimeTask extends \libminigames\tasks\MatchTimeTask
                     if ($trapManager->hasTrapActivated()) {
                         $trapManager->deactivateTrap();
                     }
-                } elseif ($trapManager->hasTrapQueued()) {
+                } elseif (!$trapManager->hasTrapActivated() && $trapManager->hasTrapQueued()) {
                     $trapManager->activate($intruders);
                 }
             }
